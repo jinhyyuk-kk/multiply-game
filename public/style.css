@@ -50,8 +50,6 @@ sup { font-size: .55em; line-height: 0; vertical-align: .62em; }
 .hello .hedgehog { width: 118px; }
 section { margin-top: 14px; }
 h2 { font-weight: 400; font-size: 27px; padding-left: 12px; }
-.note { padding: 14px 12px 2px; font-size: 20px; border-top: 4px dashed var(--ink); margin: 0 8px; }
-.note + h2 { padding-left: 20px; }
 .tiles { display: grid; grid-template-columns: repeat(4, 1fr); }
 .big-tables { grid-template-columns: repeat(3, 1fr); }
 .tile { min-height: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 21px; line-height: 1; }
@@ -69,6 +67,28 @@ h2 { font-weight: 400; font-size: 27px; padding-left: 12px; }
 .squares { --paper: var(--orange); display: flex; align-items: center; justify-content: space-between; min-height: 104px; padding: 0 12px; font-size: 30px; }
 .squares-name { display: flex; flex-direction: column; }
 .squares b { font-weight: 400; font-size: 40px; line-height: 1.2; white-space: nowrap; }
+
+#app.home { min-height: 0; }
+
+/* 아래쪽 onlyou 링크: 첫 화면과 문서에서만 보입니다 */
+.foot { max-width: 640px; margin: 0 auto; padding: 6px 12px max(24px, env(safe-area-inset-bottom)); text-align: center; font-size: 18px; }
+#app:not(.home) ~ .foot { display: none; }
+.foot::before { content: ''; display: block; border-top: 4px dashed var(--ink); margin: 0 10px 8px; }
+.foot a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; text-decoration: underline; text-underline-offset: 4px; }
+.foot .brand { font-size: 26px; text-decoration: none; }
+.foot .family span { display: block; }
+.foot .made { font-size: 16px; margin-top: 4px; }
+
+/* 개인정보처리방침, 이용약관 */
+.doc { max-width: 720px; margin: 0 auto; padding: max(8px, env(safe-area-inset-top)) 8px 12px; }
+.doc .top h1 { font-size: 28px; }
+.doc .sheet { display: block; justify-items: normal; text-align: left; padding: 12px 12px 18px; font: 17px/1.75 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; overflow-wrap: anywhere; }
+.doc h2 { font: 23px/1.3 Jua, sans-serif; padding: 0; margin: 26px 0 6px; }
+.doc p + p, .doc ul + p { margin-top: 10px; }
+.doc ul { padding-left: 22px; margin-top: 6px; }
+.doc .date { font-size: 15px; }
+.doc .kids { font: 20px/1.45 Jua, sans-serif; background: var(--yellow); padding: 12px 14px; margin-bottom: 14px; }
+.doc .sheet a { text-decoration: underline; text-underline-offset: 3px; }
 
 /* 모드와 답하는 방법 고르기 */
 .menu nav { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding-bottom: 5vh; }

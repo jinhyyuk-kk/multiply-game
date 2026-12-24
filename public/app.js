@@ -17,6 +17,7 @@ const COMFORT = ['괜찮아, 정답을 같이 볼까?', '아까워! 정답은 �
 const PRAISE_MS = 1400;
 
 let nextTimer = 0;   // 다음 문제로 넘어가는 예약
+let bigOpen = false; // 11~19단을 펼쳤는지
 let onKey = null;    // 키패드 화면에서만 쓰는 자판 입력
 
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
@@ -53,12 +54,18 @@ function home() {
     const best = bestOf(table);
     return `<a class="tile" href="#/${table}"><span><b>${table}</b>단</span>${best === null ? '' : `<small>최고 ${best}점</small>`}</a>`;
   };
+  const bigTables = `<h2>11~19단</h2><div class="tiles big-tables">${BIG_TABLES.map(tile).join('')}</div>`;
   const best = bestOf(SQUARES);
   show('home', `${topBar(`<span class="cut">구</span><span class="cut">구</span><span class="cut">단</span>`, null)}
     <div class="hello">${draw.hedgehog()}<p>몇 단을 해 볼까?</p></div>
     <section><h2>2~9단</h2><div class="tiles small-tables">${SMALL_TABLES.map(tile).join('')}</div></section>
-    <section><p class="note">중학생 이상 심심할때 외우세요.</p><h2>11~19단</h2><div class="tiles big-tables">${BIG_TABLES.map(tile).join('')}</div></section>
+    <section id="big">${bigOpen ? bigTables : '<button class="button" id="more" type="button">더 보기</button>'}</section>
     <section><a class="squares" href="#/${SQUARES}"><span class="squares-name">제곱수${best === null ? '' : `<small>최고 ${best}점</small>`}</span><b>${squared(1)}~${squared(20)}</b></a></section>`);
+  $('#more')?.addEventListener('click', () => {
+    bigOpen = true; // 다른 단을 보고 돌아와도 펼쳐 둡니다. 새로 열면 다시 접힙니다.
+    $('#big').innerHTML = bigTables;
+    $('#big .tile').focus({ preventScroll: true });
+  });
 }
 
 function menu(title, backTo, items, icons, hrefOf) {
