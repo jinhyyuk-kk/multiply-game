@@ -1,2 +1,10 @@
+# no-transform: Cloudflare가 방문 분석 코드를 페이지에 자동으로 넣지 못하게 합니다.
+# 빼면 개인정보처리방침("방문 분석 도구를 쓰지 않습니다")과 어긋납니다.
+/
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/privacy
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/terms
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
 /fonts/*
   Cache-Control: public, max-age=2592000
