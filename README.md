@@ -1,7 +1,7 @@
 # 구구단
 
 초등학생이 손가락으로 톡톡 눌러 외우는 구구단(2~9단, 11~19단)과 제곱수(1²~20²) 연습 사이트입니다.
-[onlyou.wiki](https://onlyou.wiki) 서비스 중 하나입니다.
+onlyou.uk 서비스 중 하나입니다.
 Cloudflare Workers의 정적 파일 기능(Workers Assets)만 사용하며, Worker 스크립트와 데이터베이스는 없습니다.
 
 ```sh
@@ -17,6 +17,7 @@ npm test              # 문제·보기·점수 로직 테스트
 - `public/drag.js`, `public/tap.js` 카드 끌기와 누르기
 - `public/drawings.js` 고슴도치, 도장, 아이콘 (직접 그린 SVG)
 - `public/store.js` 최고 점수와 소리 설정 (브라우저 localStorage)
+- `public/family.js` 패밀리 사이트 목록 닫기
 - `public/privacy.html`, `public/terms.html` 개인정보처리방침, 이용약관
 
 ## 알아 둘 점
