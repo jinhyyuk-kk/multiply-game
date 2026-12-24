@@ -1,0 +1,6 @@
+name = "multiply-game"
+compatibility_date = "2026-12-17"
+
+# 정적 파일만 올립니다. Worker 스크립트(main)와 데이터베이스는 없습니다.
+[assets]
+directory = "./public"
