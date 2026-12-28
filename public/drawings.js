@@ -17,20 +17,34 @@ export const speaker = (on) => svg(48, 40,
   paper('M5 15L14 14L25 6L26 34L14 26L5 26Z', '#fffaf0') +
   (on ? line('M32 14C35 18 35 23 32 27M38 9C44 16 44 26 38 32', INK, 4) : line('M33 15C36 18 40 22 43 26M43 15C40 18 36 22 33 26', INK, 4)));
 
-// 등에 사과를 지고 다니는 고슴도치
+// 손으로 그린 작은 별과 하트. 칭찬할 때와 첫 화면 제목 옆에 씁니다.
+export const star = svg(40, 40, paper('M20 4C22 10 24 13 26 15C30 15 34 15 37 17C33 20 30 23 29 25C30 29 31 33 31 36C27 34 23 32 20 30C17 32 13 35 9 36C10 32 11 28 11 25C8 22 5 19 3 17C7 15 11 15 14 15C16 12 18 8 20 4Z', '#fffaf0'), 'bit star');
+export const heart = svg(40, 40, paper('M20 35C11 28 4 21 5 13C6 5 16 4 20 12C24 4 35 5 35 14C35 22 28 28 20 35Z', '#f07f5f'), 'bit heart');
+
+// 머리에 사과를 이고 다니는 아기 고슴도치. 표정: plain(평소), happy(기쁨), cheer(응원)
 export function hedgehog(mood = 'plain') {
-  const eye = mood === 'happy' ? line('M112 66C115 60 121 60 124 66', INK, 4.5) : `<ellipse cx="118" cy="65" rx="4.5" ry="5.5" fill="${INK}"/>`;
-  const mouth = mood === 'happy'
-    ? `<path d="M120 86C126 88 133 87 137 84C136 94 124 97 120 86Z" fill="#c92f1d" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`
-    : line('M122 88C127 92 133 91 137 87', INK, 4);
+  const eye = (x) => `<ellipse cx="${x}" cy="75" rx="7" ry="8.5" fill="${INK}"/><circle cx="${x + 2.4}" cy="71.5" r="2.9" fill="#fff"/><circle cx="${x - 2.4}" cy="78.5" r="1.4" fill="#fff"/>`;
+  const eyes = mood === 'happy'
+    ? line('M90 77C92 68 101 68 103 77M125 77C127 68 136 68 138 77', INK, 4.5)
+    : `<g class="eyes">${eye(97)}${eye(131)}</g>`;
+  const brows = mood === 'cheer' ? line('M89 63C92 60 96 59 100 60M128 60C132 59 136 60 139 63', INK, 3.2) : '';
+  const mouth = mood === 'plain'
+    ? line('M107 92C109 96 113 96 115 92C117 96 121 96 123 92', INK, 3.5)
+    : `<path d="M106 92C111 94 119 94 124 92C123 105 107 105 106 92Z" fill="#c92f1d" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+  const skin = '#ffe0ad', pad = '#f3a85c';
+  // 기쁠 때는 두 손을, 응원할 때는 한 손을 듭니다.
+  const up = paper('M147 92C152 84 157 78 163 81C168 85 162 95 153 102Z', skin);
+  const hands = mood === 'plain' ? paper('M93 109C93 102 105 102 105 109C105 117 93 117 93 109Z', skin) + paper('M124 109C124 102 136 102 136 109C136 117 124 117 124 109Z', skin)
+    : up + (mood === 'happy' ? paper('M82 98C74 92 66 88 63 94C62 101 72 106 82 107Z', skin) : paper('M93 109C93 102 105 102 105 109C105 117 93 117 93 109Z', skin));
   return svg(170, 130,
-    paper('M55 113C54 122 63 124 72 121L71 111ZM104 112C103 122 113 124 122 120L119 109Z', '#f3a85c') +
-    `<path d="M100 32L88 34L84 18L73 32L58 20L55 37L38 31L41 48L22 48L32 62L13 69L29 77L15 91L33 93L28 109L46 105L52 116L102 113L118 50Z" fill="#8a4b25" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>` +
-    line('M58 48L52 58M78 46L73 57M46 74L41 84M67 71L62 82M86 72L82 83M58 95L55 104M78 95L75 105', '#5d2f14', 4) +
-    paper('M103 38C122 36 133 50 139 65C147 69 155 72 157 76C155 84 146 86 141 90C136 106 121 115 101 113C89 96 88 56 103 38Z', '#ffe0ad') +
-    paper('M98 38C93 28 108 23 112 33C113 41 103 45 98 38Z', '#f3a85c') +
-    `<ellipse cx="156" cy="75" rx="7" ry="6" fill="${INK}"/><ellipse cx="108" cy="82" rx="7" ry="5" fill="#ef7f5a"/>` + eye + mouth +
-    paper('M54 25C44 19 38 5 50 3C56 2 58 5 60 5C64 2 74 2 74 12C74 21 66 28 54 25Z', '#e2492f') + line('M61 5C61 1 63 -1 66 -2', INK, 3.5), 'hedgehog');
+    paper('M62 112C58 122 68 126 80 125C90 124 90 116 87 110Z', pad) + paper('M118 112C115 121 121 126 132 125C142 124 145 117 139 109Z', pad) +
+    `<path d="M126 34C119 24 114 23 107 27C101 16 93 15 87 23C78 14 70 16 67 26C56 20 49 25 50 35C38 33 33 40 37 49C25 50 22 58 29 65C18 69 18 78 27 83C19 90 22 98 32 99C28 108 35 114 45 111C48 120 58 121 65 116L122 116C146 108 152 88 148 70C152 62 149 55 143 53C144 43 137 36 126 34Z" fill="#8a4b25" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>` +
+    line('M62 38L57 47M46 54L41 62M61 62L56 70M43 80L38 87M60 87L55 95M52 103L48 108M86 35L82 42', '#5d2f14', 4) +
+    paper('M76 52C70 42 82 34 89 42L90 52ZM137 50C139 39 153 42 150 53L144 60Z', pad) +
+    paper('M81 58C88 49 96 53 102 47C108 54 115 49 121 47C127 53 135 50 142 57C154 68 155 87 148 98C140 112 126 116 113 116C97 116 82 111 76 97C70 84 72 68 81 58Z', skin) +
+    `<ellipse cx="87" cy="91" rx="8" ry="5.5" fill="#f59a7c"/><ellipse cx="141" cy="91" rx="7.5" ry="5.5" fill="#f59a7c"/>` +
+    eyes + brows + `<ellipse cx="115" cy="85" rx="6" ry="4.6" fill="${INK}"/><ellipse cx="113.5" cy="83.5" rx="1.8" ry="1.2" fill="#fff"/>` + mouth + hands +
+    `<g class="apple">${paper('M97 31C86 27 81 11 93 8C98 6 101 9 103 9C107 7 118 7 118 18C118 27 109 35 97 31Z', '#e2492f') + paper('M106 5C109 -1 116 -2 120 0C118 6 112 8 106 5Z', '#a9cb6b') + line('M103 10C103 6 104 4 106 2', INK, 3.5)}</g>`, `hedgehog ${mood}`);
 }
 
 export const modeIcon = {
