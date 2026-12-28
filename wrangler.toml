@@ -4,3 +4,6 @@ compatibility_date = "2026-12-17"
 # 정적 파일만 올립니다. Worker 스크립트(main)와 데이터베이스는 없습니다.
 [assets]
 directory = "./public"
+
+# PR 브랜치의 미리보기 빌드(npx wrangler preview)에 필요합니다. 비워 두면 됩니다.
+[previews]
