@@ -19,11 +19,12 @@ npm test              # 문제·보기·점수 로직 테스트
 - `public/store.js` 최고 점수와 소리 설정 (브라우저 localStorage)
 - `public/family.js` 패밀리 사이트 목록 닫기
 - `public/privacy.html`, `public/terms.html` 개인정보처리방침, 이용약관
+- `public/updates.html`, `public/updates.css` 패치노트
 
 ## 알아 둘 점
 
 - 저장하는 정보나 외부 연결이 바뀌면 개인정보처리방침도 함께 고쳐야 합니다.
-- 아래쪽 링크(푸터)는 `index.html`, `privacy.html`, `terms.html` 세 곳에 같은 내용으로 있습니다.
+- 아래쪽 링크(푸터)는 `index.html`, `privacy.html`, `terms.html`, `updates.html` 네 곳에 같은 내용으로 있습니다.
 - 모든 단은 ×1부터 ×9까지입니다. `logic.js`의 `LAST_MULTIPLIER`로 바꿀 수 있습니다.
 - 한 단이 9문제라서, 섞어서 풀기 10문제에는 한 문제가 두 번 나옵니다. 연달아 나오지는 않습니다.
 - "틀린 것만 다시 풀기"의 점수는 최고 점수로 저장하지 않습니다.

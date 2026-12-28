@@ -45,16 +45,27 @@ sup { font-size: .55em; line-height: 0; vertical-align: .62em; }
 .cut { display: inline-block; padding: 6px 11px; background: var(--red); clip-path: polygon(3% 6%, 97% 0, 100% 95%, 5% 100%); transform: rotate(-4deg); }
 .cut:nth-child(2) { background: var(--white); transform: translateY(5px) rotate(3deg); clip-path: polygon(0 0, 95% 5%, 100% 100%, 4% 94%); }
 .cut:nth-child(3) { background: var(--green); transform: rotate(-2deg); clip-path: polygon(6% 0, 100% 4%, 94% 100%, 0 95%); }
-.hello { display: flex; align-items: flex-end; justify-content: center; gap: 12px; font-size: 25px; }
-.hello p { padding-bottom: 14px; }
-.hello .hedgehog { width: 118px; }
+.hello { display: flex; align-items: center; justify-content: center; gap: 16px; font-size: 24px; }
+.pet { flex: none; }
+.pet .hedgehog { display: block; width: 138px; transform-origin: 50% 100%; animation: sway 5s ease-in-out infinite; }
+.pet.hop { animation: hop .5s; }
+/* 말풍선. 말이 바뀌어도 아래 칸이 밀리지 않게 두 줄 높이를 잡아 둡니다. */
+.bubble { position: relative; flex: 0 1 190px; min-height: 78px; display: grid; place-items: center; padding: 6px 12px; text-align: center;
+  background: var(--white); border: 4px solid var(--ink); border-radius: 26px 22px 28px 20px / 22px 28px 20px 26px; }
+.bubble::before { content: ''; position: absolute; left: -11px; top: calc(50% - 8px); width: 15px; height: 15px; background: var(--white);
+  border: solid var(--ink); border-width: 0 0 4px 4px; border-radius: 0 0 0 4px; transform: rotate(45deg); }
+.eyes { transform-box: fill-box; transform-origin: center; animation: blink 4.6s infinite; }
+.bit { display: block; overflow: visible; }
 section { margin-top: 14px; }
 h2 { font-weight: 400; font-size: 27px; padding-left: 12px; }
-.tiles { display: grid; grid-template-columns: repeat(4, 1fr); }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .big-tables { grid-template-columns: repeat(3, 1fr); }
-.tile { min-height: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 21px; line-height: 1; }
+.tile { position: relative; min-height: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 21px; line-height: 1; }
 .tile b { font-weight: 400; font-size: 44px; }
 .tile small, .squares small { font-size: 15px; margin-top: 4px; white-space: nowrap; }
+/* 100점을 받은 단에 붙는 별 */
+.tile .star { position: absolute; top: -13px; right: -11px; width: 27px; transform: rotate(12deg); }
+.tile .star path { fill: var(--yellow); }
 .big-tables .tile { min-height: 86px; }
 .big-tables .tile b { font-size: 38px; }
 .small-tables .tile:nth-child(4n+1) { --paper: var(--red); }
@@ -128,7 +139,7 @@ h2 { font-weight: 400; font-size: 27px; padding-left: 12px; }
 .blank { display: grid; place-items: center; min-width: 2em; height: 1.45em; background: var(--white); border: 5px dashed var(--ink); border-radius: 9px 5px 11px 6px; font-size: 1em; line-height: 1; }
 .blank.ready, .blank.over { border-style: solid; background: var(--orange); }
 .blank.over { transform: scale(1.08); }
-.blank.filled { border-style: solid; color: var(--crayon-red); opacity: 1; }
+.blank.filled { border-style: solid; background: var(--white); color: var(--crayon-red); opacity: 1; }
 .answers { flex: 0 1 min(58dvh, 440px); display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; position: relative; }
 .choice .answers { grid-template-columns: 1fr 1fr; flex-basis: min(46dvh, 360px); }
 .drag .answers { flex-basis: min(42dvh, 330px); }
@@ -146,7 +157,7 @@ h2 { font-weight: 400; font-size: 27px; padding-left: 12px; }
 
 .answers.covered { display: block; }
 .feedback { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; text-align: center; font-size: 29px; }
-.who { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.who { position: relative; display: flex; align-items: center; justify-content: center; gap: 12px; }
 .who .hedgehog { width: 150px; }
 .who .mark { width: 74px; }
 .right .who { animation: hop .5s; }
@@ -155,6 +166,16 @@ h2 { font-weight: 400; font-size: 27px; padding-left: 12px; }
 .feedback .sum { font-size: 40px; }
 .feedback .sum b { font-weight: 400; color: var(--crayon-red); }
 .feedback .button { margin-top: auto; }
+
+/* 흩어지는 별과 하트: --x, --y만큼 튀어 나갑니다 */
+.sprinkle { position: absolute; inset: 0; pointer-events: none; }
+.sprinkle .bit { position: absolute; left: calc(50% + var(--x)); top: calc(50% + var(--y)); width: 26px; margin: -13px; animation: burst .55s ease-out backwards; }
+.sprinkle .bit:nth-child(1) { --x: -134px; --y: -34px; rotate: -14deg; }
+.sprinkle .bit:nth-child(2) { --x: 134px; --y: -36px; rotate: 12deg; }
+.sprinkle .bit:nth-child(3) { --x: 141px; --y: 32px; rotate: 18deg; width: 20px; }
+.sprinkle .bit:nth-child(4) { --x: -140px; --y: 30px; rotate: -10deg; width: 20px; }
+.sprinkle .bit:nth-child(5) { --x: 32px; --y: -50px; width: 18px; }
+.sprinkle .bit:nth-child(6) { --x: 28px; --y: 48px; rotate: 9deg; width: 16px; }
 
 /* 결과 */
 .result { overflow-x: clip; }
@@ -174,6 +195,19 @@ h2 { font-weight: 400; font-size: 27px; padding-left: 12px; }
 .actions .main { grid-column: 1 / -1; }
 .actions .button:not(.main) { font-size: 21px; min-height: 72px; }
 
+/* 100점: 종이 가장자리를 따라 별과 하트를 붙입니다 */
+.perfect .sheet { position: relative; }
+.perfect .sprinkle .bit { left: var(--x); top: var(--y); width: 30px; margin: -15px; animation-delay: .3s; }
+.perfect .star path { fill: var(--yellow); }
+.perfect .bit:nth-child(1) { --x: 8%; --y: 9%; } .perfect .bit:nth-child(2) { --x: 92%; --y: 8%; }
+.perfect .bit:nth-child(3) { --x: 95%; --y: 29%; } .perfect .bit:nth-child(4) { --x: 5%; --y: 31%; }
+.perfect .bit:nth-child(5) { --x: 9%; --y: 52%; } .perfect .bit:nth-child(6) { --x: 91%; --y: 51%; }
+.perfect .bit:nth-child(7) { --x: 95%; --y: 70%; rotate: -12deg; } .perfect .bit:nth-child(8) { --x: 5%; --y: 71%; rotate: 10deg; }
+.perfect .cheer .hedgehog { animation: hop .6s .5s 3; }
+
+@keyframes blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.1); } }
+@keyframes sway { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
+@keyframes burst { from { left: 50%; top: 50%; opacity: 0; scale: .2; } }
 @keyframes hop { 40% { transform: translateY(-16px); } 70% { transform: none; } 85% { transform: translateY(-6px); } }
 @keyframes thump { from { transform: scale(1.9) rotate(4deg); opacity: 0; } }
 
@@ -198,6 +232,21 @@ h2 { font-weight: 400; font-size: 27px; padding-left: 12px; }
   .quiz .card { min-height: 52px; font-size: 32px; line-height: 26px; }
   .quiz .erase svg { height: 24px; }
   .quiz .question { min-height: 0; } .quiz .question .power { font-size: 40px; }
+  .who .sprinkle .bit { --y: -14px; } .who .sprinkle .bit:nth-child(n+3) { --y: 26px; } .who .sprinkle .bit:nth-child(n+5) { display: none; }
   .who .hedgehog { width: 90px; } .feedback .button { min-height: 64px; }
 }
+@media (orientation: landscape) and (max-height: 350px) {
+  .quiz .wrong .who .hedgehog { width: 64px; } .quiz .wrong .who .mark { width: 36px; }
+  .quiz .feedback { font-size: 22px; gap: 0; } .quiz .feedback .sum { font-size: 30px; }
+}
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+@media (max-width: 400px) { .small-tables .tile small { font-size: 13px; } }
+/* 아주 좁은 폰 */
+@media (max-width: 350px) {
+  .home .top h1 { font-size: 42px; }
+  .hello { gap: 14px; font-size: 21px; } .pet .hedgehog { width: 112px; }
+  .small-tables .tile b { font-size: 36px; } .small-tables .tile { font-size: 18px; } .small-tables .tile small { font-size: 11px; }
+  .cards li { font-size: 22px; } .cards b { font-size: 30px; } .of-squares li { font-size: 19px; } .of-squares b { font-size: 23px; }
+  .sheet dl { gap: 12px; font-size: 18px; white-space: nowrap; } .sheet dl div { gap: 4px; } .sheet dl .mark { width: 22px; } .sheet dd { font-size: 28px; }
+  .perfect .sprinkle .bit { width: 20px; margin: -10px; }
+}

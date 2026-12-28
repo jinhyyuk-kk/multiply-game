@@ -14,9 +14,12 @@ const MODES = { study: '외우기', order: '차례대로 풀기', shuffle: '섞�
 const STYLES = { keypad: '숫자 누르기', choice: '넷 중에 고르기', drag: '카드 끌어다 놓기' };
 const PRAISE = ['딩동댕! 맞았어!', '정답! 잘했어!', '맞았어! 최고야!', '바로 그거야!'];
 const COMFORT = ['괜찮아, 정답을 같이 볼까?', '아까워! 정답은 이거야.', '괜찮아, 이렇게 기억하자.'];
+const HELLO = ['몇 단을 해 볼까?', '간지러워, 히히!', '오늘도 만나서 반가워!', '천천히 해도 괜찮아!', '사과 먹고 힘내자!'];
 const PRAISE_MS = 1400;
+const DOUBLE_TAP_MS = 350;
 
 let nextTimer = 0;   // 다음 문제로 넘어가는 예약
+let tapTimer = 0;    // 두 번 톡 막기를 푸는 예약
 let moreOpen = false; // 11~19단과 제곱수를 펼쳤는지
 let onKey = null;    // 키패드 화면에서만 쓰는 자판 입력
 
@@ -47,20 +50,34 @@ function show(className, html) {
   });
 }
 
+// 축하할 때 흩어지는 별과 하트. 위치와 움직임은 style.css에서 정합니다.
+const sprinkle = (count) => `<span class="sprinkle" aria-hidden="true">${Array.from({ length: count }, (_, i) => (i % 2 ? draw.heart : draw.star)).join('')}</span>`;
+
 /* ---------- 고르는 화면 ---------- */
 
 function home() {
   const tile = (table) => {
     const best = bestOf(table);
-    return `<a class="tile" href="#/${table}"><span><b>${table}</b>단</span>${best === null ? '' : `<small>최고 ${best}점</small>`}</a>`;
+    return `<a class="tile" href="#/${table}"><span><b>${table}</b>단</span>${best === null ? '' : `<small>최고 ${best}점</small>`}${best === 100 ? draw.star : ''}</a>`;
   };
   const best = bestOf(SQUARES);
   const more = `<section><h2>11~19단</h2><div class="tiles big-tables">${BIG_TABLES.map(tile).join('')}</div></section>
     <section><a class="squares" href="#/${SQUARES}"><span class="squares-name">제곱수${best === null ? '' : `<small>최고 ${best}점</small>`}</span><b>${squared(1)}~${squared(20)}</b></a></section>`;
   show('home', `${topBar(`<span class="cut">구</span><span class="cut">구</span><span class="cut">단</span>`, null)}
-    <div class="hello">${draw.hedgehog()}<p>몇 단을 해 볼까?</p></div>
+    <div class="hello"><button class="pet" type="button" aria-label="고슴도치 톡 누르기">${draw.hedgehog()}</button><p class="bubble">${HELLO[0]}</p></div>
     <section><h2>2~9단</h2><div class="tiles small-tables">${SMALL_TABLES.map(tile).join('')}</div></section>
     <div id="rest">${moreOpen ? more : '<section><button class="button" id="more" type="button">더 보기</button></section>'}</div>`);
+  let said = 0;
+  $('.pet').addEventListener('click', (event) => {
+    said = (said + 1) % HELLO.length;
+    $('.bubble').textContent = HELLO[said];
+    live.textContent = HELLO[said];
+    const pet = event.currentTarget;
+    pet.classList.remove('hop');
+    void pet.offsetWidth; // 연달아 눌러도 매번 처음부터 뛰게 합니다.
+    pet.classList.add('hop');
+    play('tap');
+  });
   $('#more')?.addEventListener('click', () => {
     moreOpen = true; // 다른 단을 보고 돌아와도 펼쳐 둡니다. 새로 열면 다시 접힙니다.
     $('#rest').innerHTML = more;
@@ -81,6 +98,14 @@ function study(table) {
 }
 
 /* ---------- 문제 풀기 ---------- */
+
+// 화면이 바뀐 직후의 두 번째 톡이 새로 나온 버튼까지 누르지 않게 잠깐 막습니다.
+function ignoreDoubleTap() {
+  const box = $('.answers');
+  clearTimeout(tapTimer);
+  box.style.pointerEvents = 'none';
+  tapTimer = setTimeout(() => { box.style.pointerEvents = ''; }, DOUBLE_TAP_MS);
+}
 
 function startQuiz({ table, mode, style, questions = buildQuestions(table, mode), isRetry = false }) {
   const quiz = { table, mode, style, questions, isRetry, marks: [], wrong: [] };
@@ -110,6 +135,7 @@ function ask(quiz) {
     grade(quiz, q, value);
   };
   ({ keypad: askKeypad, choice: askChoice, drag: askDrag })[quiz.style](q, answer);
+  ignoreDoubleTap();
 }
 
 function askChoice(q, answer) {
@@ -131,13 +157,16 @@ function askKeypad(q, answer) {
     $('.blank').textContent = typed;
     $('.ok').disabled = typed === '';
   };
-  for (const button of $$('[data-key]')) button.addEventListener('click', () => press(button.dataset.key));
+  for (const button of $$('[data-key]')) button.addEventListener('click', (event) => {
+    if (event.detail) button.blur(); // 눌러서 입력한 뒤 자판 Enter를 치면 숫자가 또 들어가지 않게 합니다.
+    press(button.dataset.key);
+  });
   onKey = (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     // 버튼에 초점이 있을 때의 Enter는 그 버튼을 누르는 것으로 둡니다.
     if (event.key === 'Enter' && document.activeElement?.matches('a, button')) return;
     if (/^\d$/.test(event.key)) document.activeElement?.blur();
-    if (event.key === 'Backspace') event.preventDefault();
+    if (event.key === 'Backspace' || event.key === 'Enter') event.preventDefault();
     press(event.key);
   };
 }
@@ -167,9 +196,10 @@ function grade(quiz, q, value) {
   const words = pick(isRight ? PRAISE : COMFORT);
   $('.answers').classList.add('covered');
   $('.answers').innerHTML = `<div class="feedback ${isRight ? 'right' : 'wrong'}">
-    <div class="who">${draw.hedgehog(isRight ? 'happy' : 'plain')}${isRight ? draw.ring : draw.triangle}</div>
+    <div class="who">${draw.hedgehog(isRight ? 'happy' : 'cheer')}${isRight ? draw.ring + sprinkle(6) : draw.triangle}</div>
     <p>${words}</p>
     ${isRight ? '' : `<p class="sum">${product(q)} = <b>${q.answer}</b></p><button class="button main" type="button">다음</button>`}</div>`;
+  ignoreDoubleTap();
   live.textContent = `${words} ${q.a} 곱하기 ${q.b}는 ${q.answer}`;
   play(isRight ? 'right' : 'wrong');
 
@@ -193,9 +223,9 @@ function result(quiz) {
   const isNewBest = !quiz.isRetry && saveBest(quiz.table, score);
   const best = bestOf(quiz.table);
 
-  show('result', `${topBar(quiz.isRetry ? `${nameOf(quiz.table)} 다시 풀기` : nameOf(quiz.table), `#/${quiz.table}/${quiz.mode}`)}
+  show(`result${score === 100 ? ' perfect' : ''}`, `${topBar(quiz.isRetry ? `${nameOf(quiz.table)} 다시 풀기` : nameOf(quiz.table), `#/${quiz.table}/${quiz.mode}`)}
     <div class="sheet">
-      ${draw.stamp()}
+      ${score === 100 ? sprinkle(8) : ''}${draw.stamp()}
       <p class="score"><b>${score}</b>점<small>100점 만점</small></p>
       <dl><div>${draw.ring}<dt>맞은 개수</dt><dd>${right}</dd></div><div>${draw.triangle}<dt>틀린 개수</dt><dd>${total - right}</dd></div></dl>
       ${best === null ? '' : `<p class="best">${isNewBest ? '새로운 최고 점수!' : `${nameOf(quiz.table)} 최고 점수 ${best}점`}</p>`}
@@ -228,5 +258,9 @@ function route() {
 }
 
 window.addEventListener('hashchange', route);
-window.addEventListener('keydown', (event) => onKey?.(event));
+window.addEventListener('keydown', (event) => {
+  // 꾹 누른 Enter가 정답 화면까지 넘기지 않게 합니다.
+  if (event.key === 'Enter' && event.repeat) { event.preventDefault(); return; }
+  onKey?.(event);
+});
 route();
